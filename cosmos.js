@@ -160,6 +160,77 @@ function cycleStats() {
 function dateDuringLoggedPeriod(date, periods) {
   return periods.some(p => date>=p.start && date<= (p.end||addDaysISO(p.start,Math.max(1,Math.min(20,Number(store.cosmos.periodLength)||5))-1)));
 }
+/* Tiger Track v6: suggestions are flexible choices, not medical guidance.
+   Dates cannot confirm ovulation/hormones. Symptoms and individual experience
+   always outrank simplified cycle-stage labels. */
+const MOVEMENT_OPTIONS = {
+  walk: {type:'other', title:'A gentle walk', plan:'Try a comfortable 15–30 minute walk. Shorter or longer is fine, and rest counts too.', minutes:20, cta:'Plan a gentle walk'},
+  gentleYoga: {type:'yoga', title:'Restorative yoga & mobility', plan:'Try 10–20 minutes of easy stretches, a restful flow, or breathing. Stop if uncomfortable.', minutes:15, yogaStyle:'Restorative', cta:'Plan gentle yoga'},
+  easyRun: {type:'run', title:'An easy conversational run', plan:'Choose a relaxed effort and a distance that suits today. Adjust your scheduled running plan if you wish.', minutes:30, cta:'Plan an easy run'},
+  strength: {type:'weights', title:'Strength at your own pace', plan:'Try your planned resistance session or one of your Glute glow videos, using weights and sets that feel right.', minutes:30, cta:'Plan strength'},
+  speed: {type:'run', title:'Run or speed workout', plan:'If you feel good, follow your scheduled speed session, with a proper warm-up and permission to ease back.', minutes:30, cta:'Plan a run'},
+  pilates: {type:'yoga', title:'Yoga or gentle core', plan:'Try 20–30 minutes of yoga, Pilates-style movement or mobility, and pause when needed.', minutes:25, yogaStyle:'Mobility', cta:'Plan movement'}
+};
+function getEstimatedMovementPhase(date=localISO()) {
+  const stats=cycleStats();
+  const last=stats.periods.at(-1);
+  if (!last || last.start>date) return {key:'unknown',label:'No cycle dates logged yet',day:null,certainty:'not available'};
+  const day=dateDifference(date,last.start)+1;
+  const length=stats.cycleLength;
+  // Do not label a cycle indefinitely when a new period hasn't been logged.
+  if (day<1 || day>length+7) return {key:'unknown',label:'Cycle timing uncertain',day:null,certainty:'out of date'};
+  const periodLength=Math.max(1,Math.min(20,Number(store.cosmos.periodLength)||5));
+  const loggedPeriod=stats.periods.find(period => period.start <= date && period.end && period.end >= date);
+  const todayFlow=store.cosmos.daily[date]?.flow || '';
+  const periodNow=Boolean(loggedPeriod) || Boolean(todayFlow && todayFlow!=='spotting') || dateDuringLoggedPeriod(date,stats.periods);
+  if (periodNow) return {key:'period',label:'Period days',day,certainty:loggedPeriod||todayFlow?'recorded bleeding':'period days estimated'};
+  const mid=Math.max(7,Math.min(length-5,length-14));
+  if (day>=mid-2 && day<=mid+2) return {key:'mid',label:'Mid-cycle window',day,certainty:'estimated timing only'};
+  if (day<mid-2) return {key:'follicular',label:'After your period · follicular window',day,certainty:'estimated timing only'};
+  return {key:'luteal',label:'Later-cycle · luteal window',day,certainty:'estimated timing only'};
+}
+function movementChoices(phase,energy, symptoms) {
+  const symptomatic=Array.isArray(symptoms) && symptoms.some(s=>['Cramps','Fatigue','Headache'].includes(s));
+  if (energy==='low') return {headline:'An easier day might feel best',intro:'You logged low energy today. Rest, a short walk, or gentle mobility are all valid choices.',choices:['gentleYoga','walk']};
+  if (symptomatic && energy!=='high') return {headline:'Keep it comfortable',intro:'You logged symptoms today. Choose a manageable session and adjust or skip it if needed.',choices:['walk','pilates']};
+  if (energy==='high') return {headline:'Energy is on your side today',intro:'You said you feel energised. You can follow your planned run or strength workout, regardless of cycle stage.',choices:['speed','strength','pilates']};
+  if (phase.key==='period') return {headline:'Gentle or strong: you choose',intro:'Some people prefer easy movement while bleeding; others feel fine doing their usual workouts. Check in with yourself.',choices:['gentleYoga','walk','strength']};
+  if (phase.key==='follicular') return {headline:'Make space for movement',intro:'If your energy feels good, this could be a nice time for your planned strength or running session. There is no need to push harder.',choices:['strength','easyRun','pilates']};
+  if (phase.key==='mid') return {headline:'Move how you feel today',intro:'Mid-cycle timing does not reliably predict performance. Choose your usual run, strength session or yoga.',choices:['speed','strength','pilates']};
+  if (phase.key==='luteal') return {headline:'Consistency without pressure',intro:'You can keep your planned workouts or lower the effort if symptoms or energy call for it.',choices:['easyRun','pilates','strength']};
+  return {headline:'Start where you are',intro:'Log a period in Cosmos for an estimated cycle window. For now, go by energy and what you enjoy.',choices:['easyRun','strength','gentleYoga']};
+}
+function renderMovementMatch() {
+  const phase=getEstimatedMovementPhase();
+  const today=localISO();
+  const daily=store.cosmos.daily[today]||{};
+  const energySelect=$('movement-energy');
+  if (document.activeElement!==energySelect) energySelect.value=daily.energy||'';
+  const phaseDescription=phase.day?`Day ${phase.day} · ${phase.label} · ${phase.certainty}`:phase.label;
+  $('movement-match-phase').textContent=phaseDescription;
+  const pick=movementChoices(phase,daily.energy,daily.symptoms||[]);
+  const plan=store.workouts.filter(w=>w.date===today && w.status==='planned');
+  const plannedInfo=plan.length?`<div class="movement-existing"><strong>Already on your calendar:</strong> ${plan.map(w=>esc(w.title)).join(' · ')}. Keep it, modify it or rest as you prefer.</div>`:'';
+  $('movement-match-content').innerHTML=`<h3>${esc(pick.headline)}</h3><p class="movement-match-intro">${esc(pick.intro)}</p>${plannedInfo}<div class="movement-options">${pick.choices.map(id=>{const option=MOVEMENT_OPTIONS[id];return `<button type="button" class="movement-option" data-action="plan-movement-match" data-suggestion="${esc(id)}"><span class="movement-option-type">${esc(ACTIVITY[option.type].label)}</span><strong>${esc(option.title)}</strong><small>${esc(option.cta)} →</small></button>`;}).join('')}</div>`;
+}
+function openSuggestedMovement(id) {
+  const option=MOVEMENT_OPTIONS[id];
+  if (!option) return;
+  openWorkout();
+  $('workout-type').value=option.type;
+  $('workout-title').value=option.title;
+  $('workout-plan').value=option.plan;
+  $('workout-status').value='planned';
+  if (option.type==='yoga') $('yoga-style').value=option.yogaStyle||'';
+  if (option.type!=='run') $('other-duration').value=option.minutes||'';
+  typeFields();
+}
+async function copyReminderText() {
+  const text=$('reminder-copy-text').textContent;
+  try { await navigator.clipboard.writeText(text); toast('Reminder message copied'); }
+  catch(err) { toast('Select and copy the reminder text above.'); }
+}
+
 function renderCycleSummary() {
   const stats=cycleStats();
   const mostRecent=stats.periods.at(-1);

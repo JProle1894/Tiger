@@ -1,5 +1,5 @@
-const CACHE = 'tiger-track-static-v5';
-const FILES = ['./', './index.html', './styles.css?v=5', './app.js?v=5', './tarot-data.js?v=5', './cosmos.js?v=5', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'tiger-track-static-v6';
+const FILES = ['./', './index.html', './styles.css?v=6', './app.js?v=6', './tarot-data.js?v=6', './cosmos.js?v=6', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });

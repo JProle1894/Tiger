@@ -466,3 +466,33 @@ h2 { font-weight:600; font-size:25px; }
 .saturn-result { font-size:12px; color:#4c655e; line-height:1.6; }
 .saturn-result strong { font-size:15px; display:block; margin:4px 0; }
 @media(max-width:375px) { .nav-link small{font-size:8.5px;} .cosmos-moon-hero{padding:19px 15px;gap:8px;} .cosmos-moon-art{width:80px; flex-basis:80px;} .cosmos-moon-disc {width:75px;height:75px;} .cosmos-moon-art:after{width:76px;height:76px;left:27px;top:39px;} .cosmos-moon-copy h2{font-size:23px;} .moon-home-card{grid-template-columns:74px minmax(0,1fr);padding:12px;gap:12px;} .moon-home-art{width:74px;height:100px;font-size:56px;} .cycle-form .field-grid {grid-template-columns:1fr 1fr;} }
+
+/* v6: daily movement suggestions, tailored to logged cycle and energy */
+.movement-match { margin:20px 0 24px; border:1px solid #c5dfd8; background:linear-gradient(155deg,#e2f1eb,#f8f2e8 86%); border-radius:24px; padding:20px; box-shadow:0 10px 25px rgba(47,113,104,.065); }
+.movement-match-header {display:flex; justify-content:space-between; align-items:start; gap:10px; }
+.movement-match-header h2 {font-family:Georgia,serif;font-size:25px;line-height:1.08;font-weight:700;margin:7px 0 12px;color:#345f5a;letter-spacing:-.02em;}
+.movement-match-mark {font-size:38px;color:#c27750;line-height:1;}
+.movement-phase {display:inline-block;background:#fff9f0;border:1px solid #e2d7c7;border-radius:40px;padding:8px 12px;font-size:11px;font-weight:780;color:#875f4d;line-height:1.4;}
+.movement-energy-label {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0;font-size:12px;font-weight:800;flex-wrap:wrap;}
+.movement-energy-label select {min-width:158px;max-width:100%;padding:10px;border:1px solid #c5dcd4;border-radius:12px;background:#fffdf8;color:#3b574f;}
+.movement-match-content {} /* reserved for future settings */
+#movement-match-content h3 {font-size:18px;color:#3e655d;margin:11px 0 6px;}
+.movement-match-intro {font-size:12px;line-height:1.65;color:#625b53;}
+.movement-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;}
+.movement-option {border:1px solid #d9ddd0;border-radius:15px;padding:11px 9px;background:#fffdf6;color:#40544c;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:112px;}
+.movement-option:active {transform:scale(.98);}
+.movement-option-type {font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#ad755a;font-weight:850;}
+.movement-option strong {font-size:12px;line-height:1.35;}
+.movement-option small {font-size:10px;color:#4b8a81;margin-top:auto;font-weight:800;}
+.movement-existing {padding:10px 12px;margin-top:10px;border-radius:11px;background:#fff2e2;font-size:11px;line-height:1.5;color:#7b583f;}
+.movement-match-disclaimer {font-size:10px;line-height:1.55;color:#786f65;border-top:1px solid #c8dfd6;margin-top:7px;padding-top:12px;}
+.movement-cycle-link {margin-top:10px;border:0;background:transparent;color:#366d67;font-weight:850;font-size:12px;padding:5px 0;text-decoration:underline;text-underline-offset:3px;}
+.reminder-setup {border:1px solid #b9d7ce;background:#e7f2ed;border-radius:18px;padding:17px;margin:15px 0 17px;color:#3b544f;}
+.reminder-setup h3 {font-size:20px;margin:6px 0 10px;font-family:Georgia,serif;}
+.reminder-setup p,.reminder-setup li {font-size:12px;line-height:1.6;}
+.reminder-setup ol {padding-left:20px;margin:12px 0;}
+.reminder-setup li {padding-bottom:6px;}
+.reminder-copy-line {display:flex;flex-direction:column;gap:9px;padding:12px;background:#fffaf2;border-radius:14px;font-size:12px;line-height:1.5;}
+.reminder-copy-line .btn {align-self:flex-start;}
+.reminder-setup .helper {margin-top:10px;}
+@media(max-width:390px){.movement-options{grid-template-columns:1fr;}.movement-option{min-height:0;}}

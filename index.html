@@ -11,10 +11,10 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script src="./tarot-data.js?v=5" defer></script>
-  <script src="./cosmos.js?v=5" defer></script>
-  <script src="./app.js?v=5" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script src="./tarot-data.js?v=6" defer></script>
+  <script src="./cosmos.js?v=6" defer></script>
+  <script src="./app.js?v=6" defer></script>
   <title>Tiger Track</title>
 </head>
 <body>
@@ -38,6 +38,22 @@
           <div class="hero-mark" aria-hidden="true">☼</div><div class="hero-wave" aria-hidden="true"></div>
         </section>
         <div class="metrics" id="home-metrics" aria-live="polite"></div>
+        <section class="movement-match" aria-labelledby="movement-match-title">
+          <div class="movement-match-header">
+            <div><p class="eyebrow">MOVE WITH YOUR OWN RHYTHM</p><h2 id="movement-match-title">Today's movement match ✳</h2></div>
+            <span class="movement-match-mark" aria-hidden="true">✺</span>
+          </div>
+          <div id="movement-match-phase" class="movement-phase" aria-live="polite">Checking your cycle journal…</div>
+          <label class="movement-energy-label" for="movement-energy">How's your energy today?
+            <select id="movement-energy" aria-label="Energy level for today's movement suggestions">
+              <option value="">Not sure yet</option><option value="low">Low · go gently</option>
+              <option value="medium">Medium · somewhere in between</option><option value="high">High · feeling energised</option>
+            </select>
+          </label>
+          <div id="movement-match-content" aria-live="polite"></div>
+          <p class="movement-match-disclaimer">Cycle timing is only an estimate. Choose movement based on symptoms, energy and your own preferences, not a rule about what your body can do.</p>
+          <button class="movement-cycle-link" type="button" data-tab="cosmos">Update my period & symptoms ↗</button>
+        </section>
         <section class="glute-section" aria-labelledby="home-glute-heading">
           <div class="section-heading glute-heading"><div><p class="eyebrow">YOUR WEEKLY LITTLE RITUAL</p><h2 id="home-glute-heading">Glute glow <span aria-hidden="true">✳</span></h2></div><span class="glute-frequency">4 DAYS / WEEK</span></div>
           <p class="glute-section-intro" id="home-glute-status">Your two go-to videos, ready when you are.</p>
@@ -234,9 +250,22 @@
   <dialog id="settings-dialog" class="sheet short-sheet" aria-labelledby="settings-title">
     <div class="dialog-header"><div><p class="eyebrow">YOUR DEN</p><h2 id="settings-title">Settings & backups</h2></div><button type="button" class="close-button" data-action="close-settings" aria-label="Close">×</button></div>
     <p class="dialog-copy">Your data, including period records and personal reflections, is saved locally in this browser on this device. It is not encrypted, does not sync between devices, and can be erased by clearing website data.</p>
+    <section class="reminder-setup" aria-labelledby="reminder-heading">
+      <p class="eyebrow">A DAILY LITTLE NUDGE</p>
+      <h3 id="reminder-heading">Daily movement reminders ☼</h3>
+      <p>For free, reliable iPhone alerts, set up an Apple Shortcuts automation once. Your reminder appears daily even when Tiger Track is closed; opening the app gives you the latest cycle-aware suggestion.</p>
+      <ol>
+        <li>On your iPhone, open <strong>Shortcuts → Automation → +</strong>.</li>
+        <li>Choose <strong>Time of Day</strong>, select your preferred time, and set <strong>Repeat: Daily</strong>.</li>
+        <li>Choose <strong>Run Immediately</strong> if prompted, then add the <strong>Show Notification</strong> action.</li>
+        <li>Use the text below, save the automation, and allow Shortcuts notifications.</li>
+      </ol>
+      <div class="reminder-copy-line"><span id="reminder-copy-text">Tiger Track ✳ Time to check in with your body. Open your app for today's workout suggestion!</span><button type="button" class="btn btn-sea" data-action="copy-reminder">Copy message</button></div>
+      <p class="helper">This is an iPhone Shortcuts notification, not a push sent by this website. A standalone GitHub Pages app can't schedule reliable background notifications by itself; personalised push would require an additional server/service.</p>
+    </section>
     <div class="settings-actions"><button type="button" class="btn btn-primary" data-action="export-data">↓ Export backup (.json)</button><label class="btn btn-outline import-label">↑ Import backup<input type="file" id="import-file" accept="application/json,.json" hidden></label><button type="button" class="btn btn-danger" data-action="clear-data">Delete all saved data</button></div>
     <p class="helper">Export regularly and keep backups somewhere private and secure: they contain period, tarot and journal entries in readable text. Importing a backup replaces current app data.</p>
-    <p class="helper">Tiger Track v5 · Moon resets & period cycles</p>
+    <p class="helper">Tiger Track v6 · Cycle-aware movement & reminders</p>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

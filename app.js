@@ -221,6 +221,7 @@ function renderHome() {
   const checked = hs.filter(h => doneFor(today,h.id)).length;
   $('home-metrics').innerHTML = metric('Day streak',`${getStreak()} 🔥`) + metric('Workouts this week',week.length) + metric('Habits today',`${checked}/${hs.length}`);
   $('home-habits').innerHTML = habitCards(today);
+  if (typeof renderMovementMatch === 'function') renderMovementMatch();
   const workouts = store.workouts.filter(w => w.date === today).sort((a,b)=>String(a.title).localeCompare(String(b.title)));
   const reading = store.tarot[localISO()];
   $('home-tarot-message').textContent = reading?.cards?.length ? `Today’s pull: ${reading.cards.map(c => TAROT_DECK.find(x => x.id === c.id)?.name || 'Your card').join(', ')}. Take a moment to reflect.` : 'Pull a card and see what resonates today.';
@@ -407,7 +408,7 @@ function saveHabit(event) {
   toast('Daily habit added');
 }
 function exportData() {
-  const data = JSON.stringify({app:'Tiger Track',version:5,exportedAt:new Date().toISOString(), ...store},null,2);
+  const data = JSON.stringify({app:'Tiger Track',version:6,exportedAt:new Date().toISOString(), ...store},null,2);
   const url = URL.createObjectURL(new Blob([data],{type:'application/json'}));
   const link = document.createElement('a');
   link.href = url;
@@ -468,6 +469,8 @@ function handleClick(event) {
     }
   }
   if (action === 'export-data') exportData();
+  if (action === 'plan-movement-match' && typeof openSuggestedMovement === 'function') openSuggestedMovement(button.dataset.suggestion);
+  if (action === 'copy-reminder' && typeof copyReminderText === 'function') copyReminderText();
   if (typeof handleCosmosClick === 'function') handleCosmosClick(action,button);
   if (action === 'clear-data') {
     if (confirm('Delete ALL workouts, habits, tarot readings, moon resets and period records on this device? Export a backup first. This cannot be undone.')) {
@@ -574,6 +577,15 @@ $('habit-date').addEventListener('change',event=>{
   renderHabits();
 });
 $('workout-filter').addEventListener('change',renderWorkouts);
+$('movement-energy').addEventListener('change', event => {
+  const date=localISO();
+  const entry=store.cosmos.daily[date] || {};
+  const energy=event.target.value;
+  if (energy) store.cosmos.daily[date]={...entry, energy};
+  else { const updated={...entry}; delete updated.energy; if (!Object.values(updated).some(v => Array.isArray(v)?v.length:Boolean(v))) delete store.cosmos.daily[date]; else store.cosmos.daily[date]=updated; }
+  persist();
+  toast('Today’s energy updated');
+});
 $('import-file').addEventListener('change',e=>importData(e.target.files[0]));
 render();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
